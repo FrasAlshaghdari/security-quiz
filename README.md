@@ -13,3 +13,7 @@ Download the repository and open `index.html` in a modern browser. No server or 
 ## Built with
 
 HTML provides the page, CSS styles it, and JavaScript handles the questions, feedback, score, and retry. The quiz is a beginner-friendly project for practicing security awareness.
+
+## Learning context
+
+My interest in HTML and CSS goes back to when I was younger, and this project is a way to continue practicing those skills.
