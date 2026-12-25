@@ -1,0 +1,78 @@
+<!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security Quiz</title>
+<style>
+  :root { color-scheme: light; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #eef3f9; color: #17243a; }
+main { max-width: 660px; margin: 8vh auto; padding: 2rem; background: white; border-radius: 18px; box-shadow: 0 10px 35px #1c36551a; }
+h1 { margin: 0 0 .5rem; } p { line-height: 1.5; } .muted { color: #52647e; }
+button { display: block; width: 100%; text-align: left; padding: .9rem; margin: .6rem 0; border: 1px solid #aebdd0; border-radius: 10px; background: white; color: inherit; font: inherit; cursor: pointer; }
+button:hover:not(:disabled), button:focus-visible { border-color: #2563eb; outline: 2px solid #bfdbfe; }
+button:disabled { cursor: default; opacity: .7; } #next { background: #1d4ed8; color: white; text-align: center; border: 0; }
+#feedback { padding: 1rem; background: #eff6ff; border-radius: 10px; } [hidden] { display: none !important; }
+</style>
+  </head>
+  <body>
+  <main>
+  <h1>Security Quiz</h1>
+  <p class="muted">Practice everyday security decisions. Choose an answer to see an explanation.</p>
+<p id="progress" class="muted"></p>
+<h2 id="question"></h2>
+  <div id="choices"></div>
+  <p id="feedback" role="status" hidden></p>
+  <button id="next" hidden>Next question</button>
+  </main>
+  <script>
+  const quiz = [
+{ question: "A message says your account will be locked unless you sign in through a link. What should you do?", choices: ["Use the link immediately", "Open the service independently and verify the alert", "Reply with your password"], answer: 1, explanation: "Urgency and unexpected links are common phishing signals. Use a trusted app or address to check." },
+  { question: "You need a password for a new account. Which choice is best?", choices: ["A unique long password stored in a password manager", "The same password you use everywhere", "Your name and birth year"], answer: 0, explanation: "Unique, long passwords limit the damage if one service is breached." },
+{ question: "You get a multi-factor authentication prompt you did not initiate. What now?", choices: ["Approve it to make it stop", "Deny it and check your account security", "Send the code to the requester"], answer: 1, explanation: "Unexpected prompts can mean someone has your password. Deny them and review your account." },
+{ question: "A friend sends an unexpected attachment. What is the safest next step?", choices: ["Open it immediately", "Disable antivirus first", "Verify with the friend through another channel"], answer: 2, explanation: "Accounts can be compromised. Independently verify unexpected files before opening them." },
+{ question: "Your laptop offers a security update. What is a good practice?", choices: ["Install trusted updates promptly", "Ignore all updates forever", "Download a random update from an advertisement"], answer: 0, explanation: "Updates from trusted sources fix known vulnerabilities. Keep backups too." }
+];
+let current = 0, score = 0;
+const progress = document.querySelector("#progress"), question = document.querySelector("#question"), choices = document.querySelector("#choices"), feedback = document.querySelector("#feedback"), next = document.querySelector("#next");
+function showQuestion() {
+  const item = quiz[current];
+  progress.textContent = `Question ${current + 1} of ${quiz.length}`;
+  question.textContent = item.question;
+  choices.replaceChildren();
+  feedback.hidden = true;
+  next.hidden = true;
+  item.choices.forEach((label, index) => {
+const button = document.createElement("button");
+  button.textContent = label;
+  button.addEventListener("click", () => choose(index));
+  choices.append(button);
+});
+}
+function choose(index) {
+  const item = quiz[current], correct = index === item.answer;
+  if (correct) score++;
+  choices.querySelectorAll("button").forEach(button => { button.disabled = true; });
+feedback.textContent = (correct ? "Correct. " : `Not quite. Best answer: ${item.choices[item.answer]}. `) + item.explanation;
+  feedback.hidden = false;
+  next.hidden = false;
+  next.focus();
+}
+  function finish() {
+    progress.textContent = "Complete";
+    question.textContent = `Your score: ${score} / ${quiz.length}`;
+    choices.replaceChildren();
+    feedback.textContent = "You can try again to review these scenarios.";
+    feedback.hidden = false;
+    next.textContent = "Try again";
+    next.hidden = false;
+  }
+  next.addEventListener("click", () => {
+if (current >= quiz.length) { current = 0; score = 0; next.textContent = "Next question"; showQuestion(); return; }
+  current++;
+  if (current < quiz.length) showQuestion(); else finish();
+});
+showQuestion();
+</script>
+</body>
+  </html>
